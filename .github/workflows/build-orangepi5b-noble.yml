@@ -1,0 +1,53 @@
+name: Build Armbian Orange Pi 5B (Noble)
+
+on:
+  workflow_dispatch:
+    inputs:
+      kernel_branch:
+        description: "内核分支（vendor=6.1 硬件/WiFi/NPU兼容性最好；current=主线稳定版）"
+        required: true
+        default: "vendor"
+        type: choice
+        options:
+          - vendor
+          - current
+          - edge
+      ui:
+        description: "系统形态（minimal=极简CLI，server=标准CLI，其余为桌面版）"
+        required: true
+        default: "minimal"
+        type: choice
+        options:
+          - minimal
+          - server
+          - gnome
+          - xfce
+          - kde-plasma
+      release_tag:
+        description: "自定义 Release Tag（留空则自动生成版本号）"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-orangepi5b-noble:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Build Armbian Noble image for Orange Pi 5B
+        uses: armbian/build@main
+        with:
+          armbian_token: ${{ secrets.GITHUB_TOKEN }}
+          armbian_runner_clean: "yes"
+          armbian_target: "build"
+          armbian_board: "orangepi5b"
+          armbian_kernel_branch: ${{ inputs.kernel_branch }}
+          armbian_release: "noble"
+          armbian_ui: ${{ inputs.ui }}
+          armbian_compress: "sha,img,xz"
+          armbian_release_tag: ${{ inputs.release_tag }}
+          armbian_release_title: "Armbian OrangePi 5B Noble (${{ inputs.kernel_branch }} / ${{ inputs.ui }})"
+          armbian_download_repository: ""
